@@ -107,10 +107,76 @@
   </head>
   <body>
     <div id="app" data-state="title">
+      <canvas id="scene" role="img" aria-label="A football table from above, with red and blue players on rods, all with googly eyes"></canvas>
+
+      <svg class="sprite" aria-hidden="true">
+        <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.500 6v12M15.500 6v12" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"/></symbol>
+        <symbol id="i-on" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 3.800V5.700L7.500 9.500z" fill="currentColor" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+        <symbol id="i-off" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 3.800V5.700L7.500 9.500z" fill="currentColor" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"/><path d="M15.500 9.500l5 5M20.500 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      </svg>
+
       <main id="title">
         <h1><img class="logo" src="%BASE_URL%assets/ui/logo.webp" width="1200" height="720" alt="Table Manners: There aren’t any." /></h1>
-        <p>Not open yet. Somebody’s still oiling the rods.</p>
+        <div class="choose mat">
+          <div class="pair">
+            <fieldset class="levels" id="sticks"><legend>Sticks each</legend></fieldset>
+            <fieldset class="levels" id="levels"><legend>Opposition</legend></fieldset>
+          </div>
+          <p id="level-line" class="line" role="status"></p>
+          <fieldset class="cloths" id="cloths"><legend>Cloth</legend></fieldset>
+          <p id="cloth-line" class="line" role="status"></p>
+          <div class="last">
+            <label class="crazy"><input id="easy" type="checkbox" role="switch" /><i aria-hidden="true"></i><span>Easy mode</span></label>
+            <button id="go" class="big" type="button">Kick off</button>
+          </div>
+          <button id="multiplayer" class="small" type="button">Multiplayer</button>
+        </div>
       </main>
+
+      <div id="hud">
+        <div id="rail" aria-hidden="true"></div>
+        <button id="pause" class="round" type="button" aria-label="Pause"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+        <p id="remark" class="mat" aria-hidden="true"></p>
+        <p id="help"></p>
+      </div>
+      <p id="status" class="unseen" role="status"></p>
+
+      <section id="results" class="screen" aria-labelledby="end">
+        <div class="card mat">
+          <h2 id="end"></h2>
+          <p id="verdict"></p>
+          <div class="row"><button id="again" class="big" type="button"><span></span></button><button id="home" class="small" type="button"><span>Change things</span></button></div>
+        </div>
+      </section>
+
+      <section id="paused" class="screen" aria-labelledby="paused-title">
+        <div class="card mat">
+          <h2 id="paused-title">Hands off the rods.</h2>
+          <dl class="for-touch proper"><div><dt>Slide</dt><dd>Drag <span class="across">left and right</span>, anywhere.</dd></div><div><dt>Kick</dt><dd>Tap, or flick <span class="ahead">up</span>. Drag <span class="back">down</span> first for a harder one.</dd></div><div><dt>Two thumbs</dt><dd>One slides. The other holds, and lets go to kick.</dd></div></dl>
+          <dl class="for-touch easy"><div><dt>Slide</dt><dd>Drag <span class="across">left and right</span>, anywhere.</dd></div><div><dt>Kick</dt><dd>Tap, or flick <span class="ahead">up</span>. Flick <span class="back">down</span> to kick backwards.</dd></div></dl>
+          <dl class="for-keys proper">
+            <div><dt>Slide</dt><dd><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd></dd></div>
+            <div><dt>Kick</dt><dd><kbd>W</kbd> or <kbd>↑</kbd>. Hold <kbd>S</kbd> or <kbd>↓</kbd> first for a harder one.</dd></div>
+          </dl>
+          <dl class="for-keys easy">
+            <div><dt>Slide</dt><dd><kbd>W</kbd><kbd>S</kbd> or <kbd>↑</kbd><kbd>↓</kbd></dd></div>
+            <div><dt>Kick</dt><dd><kbd>D</kbd> or <kbd>→</kbd>, and backwards with <kbd>A</kbd> or <kbd>←</kbd></dd></div>
+          </dl>
+          <button id="resume" class="big" type="button">Carry on</button>
+          <div class="row"><button id="leave" class="small" type="button">Leave the match</button></div>
+        </div>
+      </section>
+
+      <section id="meeting" class="screen" aria-labelledby="meeting-title">
+        <div class="card mat">
+          <h2 id="meeting-title"></h2>
+          <canvas id="code" role="img" aria-label="QR code that opens this match on another device"></canvas>
+          <p id="meeting-line" role="status"></p>
+          <button id="meeting-leave" class="small" type="button"><span></span></button>
+        </div>
+      </section>
+
+      <nav class="top" aria-label="Game"><button id="mute" class="round" type="button" aria-pressed="false" aria-label="Mute"><svg class="on" aria-hidden="true"><use href="#i-on"/></svg><svg class="off" aria-hidden="true"><use href="#i-off"/></svg></button></nav>
       <div id="splash" role="status"><img src="%BASE_URL%assets/ui/logo.webp" width="1200" height="720" alt="Table Manners: There aren’t any." /><progress max="1" value="0" aria-label="Loading"></progress></div>
     </div>
     <script type="module" src="/src/main.ts"></script>

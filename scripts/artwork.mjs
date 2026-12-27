@@ -1,5 +1,5 @@
-// Regenerates the artwork from brand/: node scripts/artwork.mjs  (npm run artwork).
-// Needs `npm install` first (for the font), ImageMagick, and Playwright's headless Chromium or Chrome. See docs/artwork.md.
+// Regenerates the artwork from brand/ and the running game: node scripts/artwork.mjs [URL]  (npm run artwork).
+// Needs `npm run dev` running (default http://127.0.0.1:5173/), ImageMagick, and Playwright's headless Chromium or Chrome. See docs/artwork.md.
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
@@ -7,11 +7,12 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const ROOT = resolve(import.meta.dirname, '..')
+const URL_ = process.argv[2] ?? process.env.ARTWORK_URL ?? 'http://127.0.0.1:5173/'
 const cache = join(homedir(), 'Library/Caches/ms-playwright')
 const BIN = [process.env.CHROME_BIN, ...(existsSync(cache) ? readdirSync(cache).filter(d => d.startsWith('chromium_headless_shell-')).map(d => join(cache, d, 'chrome-headless-shell-mac-arm64/chrome-headless-shell')) : []), '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => p && existsSync(p))
 if (!BIN) throw new Error('No Chrome found: set CHROME_BIN')
 const profile = mkdtempSync(join(tmpdir(), 'artwork-')), portFile = join(profile, 'DevToolsActivePort')
-const chrome = spawn(BIN, ['--headless', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' })
+const chrome = spawn(BIN, ['--headless', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' })
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const magick = (...args) => execFileSync('magick', args, { cwd: ROOT })
 
@@ -59,12 +60,22 @@ try {
   await shot('logo.html', 'brand/logo.png', 1200, 720, true)
   magick('brand/logo.png', '-define', 'webp:lossless=true', 'public/assets/ui/logo.webp')
 
-  // 3. The scene: on its own for games.trovster.com, and with the logo for the social card.
+  // 3. The scene, for games.trovster.com.
   await shot('scene.html', 'brand/artwork.png', 2400, 1200)
   magick('brand/artwork.png', '-quality', '85', 'brand/artwork.webp')
-  await shot('scene.html?card', 'brand/card.png', 1200, 630)
-  magick('brand/card.png', '-quality', '88', '-strip', 'public/assets/img/og-image.jpg')
-  for (const file of ['artwork', 'card']) rmSync(join(ROOT, `brand/${file}.png`))
+  rmSync(join(ROOT, 'brand/artwork.png'))
+
+  // 4. The social card: the real game, always at the same moment. brand/pose.js sets it up.
+  const run = async expression => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result.value }
+  await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 2, mobile: false })
+  await send('Emulation.setDefaultBackgroundColorOverride', {})
+  await send('Page.navigate', { url: URL_ })
+  for (let t = 0; !(await run(`!!window.game && !!document.querySelector('#splash.done')`)); t++) { if (t > 150) throw new Error(`The game did not load from ${URL_} (it must be the dev server)`); await sleep(100) }
+  await run(`(async () => { ${readFileSync(join(ROOT, 'brand/pose.js'), 'utf8')} })()`)
+  await sleep(300)
+  writeFileSync(join(ROOT, 'brand/card.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
+  magick('brand/card.png', '-resize', '1200x630!', '-quality', '88', '-strip', 'public/assets/img/og-image.jpg'); rmSync(join(ROOT, 'brand/card.png'))
+  console.log('public/assets/img/og-image.jpg')
   ws.close()
 } finally {
   chrome.kill('SIGKILL')
