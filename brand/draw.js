@@ -7,7 +7,6 @@ const DEFS = `
   <radialGradient id="eye" cx="0.4" cy="0.32" r="0.75"><stop offset="0.5" stop-color="#fff"/><stop offset="1" stop-color="#cfd3dc"/></radialGradient>
   <radialGradient id="shine" cx="0.36" cy="0.26" r="0.85"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="0.28" stop-color="#fff" stop-opacity="0.1"/><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></radialGradient>
   <linearGradient id="gold" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#ffe6a0"/><stop offset="0.45" stop-color="#e0ab3c"/><stop offset="1" stop-color="#a8701c"/></linearGradient>
-  <linearGradient id="board" x1="0" y1="0" x2="0.1" y2="1"><stop offset="0" stop-color="#1d6047"/><stop offset="1" stop-color="#0c3527"/></linearGradient>
   <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d7480"/><stop offset="0.3" stop-color="#f7f9fc"/><stop offset="0.55" stop-color="#b3bac6"/><stop offset="1" stop-color="#4b515d"/></linearGradient>
   <linearGradient id="chromeH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d7480"/><stop offset="0.3" stop-color="#f7f9fc"/><stop offset="0.55" stop-color="#b3bac6"/><stop offset="1" stop-color="#4b515d"/></linearGradient>
   <filter id="blur" x="-0.5" y="-0.5" width="2" height="2"><feGaussianBlur stdDeviation="10"/></filter>
@@ -24,10 +23,11 @@ const eyes = (x, y, r, { look = [0, 0], lid = 0, skin = '#000', brow = 0, gap = 
     ${brow ? `<path d="M${cx - r * 0.9} ${y - r * (1.05 - side * brow)}L${cx + r * 0.9} ${y - r * (1.05 + side * brow)}" stroke="#17130f" stroke-width="${r * 0.32}" stroke-linecap="round"/>` : ''}`
 }).join('')
 
-/** The tagline, painted on a board like the pub's sign. */
-const sign = (text, x, y, width) => `
+/** The tagline, painted on a board like the pub's sign: its green, or `paint`, from top to bottom. */
+const sign = (text, x, y, width, paint = ['#1d6047', '#0c3527']) => `
+  <linearGradient id="paint" x2="0.1" y2="1">${paint.map((color, i) => `<stop offset="${i}" stop-color="${color}"/>`).join('')}</linearGradient>
   <rect x="${x - width / 2 - 7}" y="${y - 7}" width="${width + 14}" height="106" rx="23" fill="#fff3dc"/>
-  <rect x="${x - width / 2}" y="${y}" width="${width}" height="92" rx="17" fill="url(#board)"/>
+  <rect x="${x - width / 2}" y="${y}" width="${width}" height="92" rx="17" fill="url(#paint)"/>
   <rect x="${x - width / 2 + 9}" y="${y + 9}" width="${width - 18}" height="74" rx="10" fill="none" stroke="url(#gold)" stroke-width="4"/>
   <text x="${x}" y="${y + 63}" text-anchor="middle" font-size="51" fill="#fff3dc">${text}</text>`
 
@@ -35,11 +35,11 @@ const sign = (text, x, y, width) => `
  * The logo, 1200 × 720, laid out here because the gaps for the pieces depend on the letters. Each line is letters and pieces: { width, edge, draw },
  * where `edge` is the piece's outline, so that the cream goes round it too, and `draw` is what goes on top. Both are about the middle of the gap, on the line.
  */
-async function logo({ lines, fill, stitch, tag, tagWidth, tagY = 590, turn = -4, defs = '', behind = '', front = '' }) {
+async function logo({ lines, fill, stitch, tag, tagWidth, tagY = 590, tagPaint, turn = -4, defs = '', behind = '', front = '' }) {
   await document.fonts.load('900 300px Fraunces', 'Abc'); await document.fonts.ready
   document.body.innerHTML = `<svg viewBox="0 0 1200 720" width="1200" height="720" xmlns="${SVG}"><defs>${DEFS}${defs}<g id="words"></g></defs><g transform="rotate(${turn} 600 330)">${behind}
     <use href="#words" stroke="#fff3dc" stroke-width="58" stroke-linejoin="round" fill="#fff3dc"/><use href="#words" fill="none" stroke="${stitch}" stroke-width="42" stroke-linejoin="round"/>
-    <use href="#words" stroke="#fff3dc" stroke-width="35" stroke-linejoin="round" fill="#fff3dc"/><g id="top"></g><g id="pieces"></g>${front}${sign(tag, 610, tagY, tagWidth)}</g></svg>`
+    <use href="#words" stroke="#fff3dc" stroke-width="35" stroke-linejoin="round" fill="#fff3dc"/><g id="top"></g><g id="pieces"></g>${front}${sign(tag, 610, tagY, tagWidth, tagPaint)}</g></svg>`
   const words = document.getElementById('words'), top = document.getElementById('top'), pieces = document.getElementById('pieces')
   for (const { y, size, parts, x: shift = 0, color = fill } of lines) {
     const spans = parts.map(part => {
