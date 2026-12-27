@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- The table from above, on its green cloth: scene.html is the artwork, scene.html?card the social card. A picture until the game can pose for its own. -->
+<meta charset="utf-8" />
+<body></body>
+<script src="draw.js"></script>
+<script>
+  const L = 210, R = 2190, T = 170, B = 1030, BALL = [1660, 842]
+  // Each rod: where it is, whose it is, where its players are and how far they've kicked. Blue plays to the right.
+  const rods = [[330, BLUE, [600]], [578, BLUE, [420, 790]], [826, RED, [250, 545, 840]], [1074, BLUE, [225, 410, 600, 790, 975]], [1322, RED, [235, 420, 610, 800, 985]], [1570, BLUE, [240, 545, 850], 52], [1818, RED, [430, 800]], [2066, RED, [640]]]
+  const look = (x, y) => { const d = Math.hypot(BALL[0] - x, BALL[1] - y) || 1; return { look: [(BALL[0] - x) / d, (BALL[1] - y) / d] } }
+  scene(`
+    ${cover('<rect width="2400" height="1200"/>', '#54201f', 'felt')}
+    <rect x="96" y="66" width="2230" height="1086" rx="50" fill="#000" opacity="0.6" filter="url(#blur)"/>
+    ${cover('<rect x="86" y="50" width="2228" height="1100" rx="46"/>', '#8a4a22', 'wood')}<rect x="86" y="50" width="2228" height="1100" rx="46" fill="none" stroke="#3b1a09" stroke-width="9"/><rect x="99" y="63" width="2202" height="1074" rx="36" fill="none" stroke="#fff" stroke-opacity="0.18" stroke-width="5"/>
+    <rect x="${L - 74}" y="430" width="90" height="340" rx="14" fill="#0b0808"/><rect x="${R - 16}" y="430" width="90" height="340" rx="14" fill="#0b0808"/>
+    <rect x="${L - 12}" y="${T - 12}" width="${R - L + 24}" height="${B - T + 24}" rx="22" fill="#2c1207"/>
+    ${cover(`<rect x="${L}" y="${T}" width="${R - L}" height="${B - T}" rx="14"/>`, '#2f9a56', 'felt')}
+    <g fill="#fff" opacity="0.06">${[0, 2, 4, 6].map(i => `<rect x="${L + (R - L) * i / 8}" y="${T}" width="${(R - L) / 8}" height="${B - T}"/>`).join('')}</g>
+    <g fill="none" stroke="#fff" stroke-opacity="0.8" stroke-width="8"><path d="M1200 ${T}V${B}M${L} 340H480V860H${L}M${R} 340H1920V860H${R}M${L} 470H320V730H${L}M${R} 470H2080V730H${R}M480 500A130 130 0 0 1 480 700M1920 500A130 130 0 0 0 1920 700"/><circle cx="1200" cy="600" r="150"/></g>
+    <rect x="${L}" y="${T}" width="${R - L}" height="${B - T}" rx="14" fill="url(#lamp)"/>
+    <path d="M1180 700Q1430 760 1640 838" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" opacity="0"/>
+    <ellipse cx="${BALL[0] + 10}" cy="${BALL[1] + 16}" rx="29" ry="26" fill="#000" opacity="0.5" filter="url(#blur)"/><circle cx="${BALL[0]}" cy="${BALL[1]}" r="27" fill="#fffaf0"/><circle cx="${BALL[0]}" cy="${BALL[1]}" r="27" fill="url(#shine)" opacity="0.7"/>
+    <g stroke="#ffe9a8" stroke-width="8" stroke-linecap="round"><path d="M1698 808l28-22M1706 844h38M1698 880l28 22"/></g>
+    ${rods.map(([x, color, ys, kick = 0]) => { const mine = color === BLUE; return `
+      <rect x="${x - 2}" y="${T}" width="20" height="${B - T}" fill="#000" opacity="0.35" filter="url(#blur)"/><rect x="${x - 10}" y="${mine ? 20 : -20}" width="20" height="1200" rx="6" fill="url(#chrome)"/>
+      <rect x="${x - 26}" y="${mine ? 1128 : -40}" width="52" height="112" rx="18" fill="#22242c" stroke="#0c0d11" stroke-width="4"/><path d="M${x - 14} ${mine ? 1146 : 48}h28M${x - 14} ${mine ? 1164 : 30}h28M${x - 14} ${mine ? 1182 : 12}h28" stroke="#565c6a" stroke-width="6" stroke-linecap="round"/>
+      <rect x="${x - 19}" y="${T - 34}" width="38" height="30" rx="7" fill="#17181d"/><rect x="${x - 19}" y="${B + 4}" width="38" height="30" rx="7" fill="#17181d"/>
+      ${ys.map(y => above(x, y, color, mine ? 1 : -1, y === 850 ? kick : 0, look(x, y))).join('')}` }).join('')}`,
+    { defs: `<radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="1200" cy="560" r="1150"><stop offset="0" stop-color="#fffbe0" stop-opacity="0.24"/><stop offset="0.55" stop-color="#fffbe0" stop-opacity="0"/><stop offset="1" stop-color="#00130b" stop-opacity="0.5"/></radialGradient>` })
+</script>

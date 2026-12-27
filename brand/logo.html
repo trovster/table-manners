@@ -1,0 +1,10 @@
+<!doctype html>
+<!-- The logo, 1200 × 720. The l in Table is a player, on his rod. scripts/artwork.mjs takes its picture. -->
+<meta charset="utf-8" />
+<body></body>
+<script src="draw.js"></script>
+<script>
+  const l = { width: 122, edge: '<path d="M-34 0V-90L-54-160Q-54-180-40-190A44 44 0 1 1 40-190Q54-180 54-160L34-90V0Z"/>', draw: front(BLUE, { look: [0.8, 0.6] }) }
+  const rod = `<g><rect x="76" y="136" width="1048" height="26" rx="8" fill="url(#chromeH)" stroke="#fff3dc" stroke-width="12" paint-order="stroke"/><rect x="1040" y="118" width="130" height="62" rx="24" fill="#22242c" stroke="#fff3dc" stroke-width="12" paint-order="stroke"/><path d="M1072 128v42M1100 128v42M1128 128v42" stroke="#555a68" stroke-width="7" stroke-linecap="round"/></g>`
+  logo({ fill: '#8f1d3a', stitch: '#8f1d3a', behind: rod, tag: 'There aren’t any.', tagWidth: 560, lines: [{ y: 290, size: 280, parts: ['Tab', l, 'e'] }, { y: 540, size: 236, parts: ['Manners'] }] })
+</script>
