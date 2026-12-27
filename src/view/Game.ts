@@ -405,7 +405,6 @@ export class Game {
     if (this.said.until && (this.time > this.said.until || match.phase === 'play' && this.dropped > 0.6 && Math.abs(y - this.said.y * 0.45) < 0.2)) this.hush()
     const touch = this.app.classList.contains('touch'), lying = stage.turned, help = state !== 'playing' || match.time < 1 ? '' : this.moved < 0.2 ? touch ? `Drag ${lying ? 'up and down' : 'left and right'} to slide` : lying ? '↑ and ↓ slide them all' : '← and → slide your rod' : this.kicked < 2 ? touch ? `Tap to kick, or flick ${lying ? 'right' : 'up'}` : lying ? '→ kicks, and ← kicks backwards' : '↑ kicks. Hold ↓ first for a harder one' : ''
     ui.help.toggleAttribute('data-show', !!help && !this.said.until); if (help && ui.help.textContent !== help) ui.help.textContent = help
-    this.sound?.room(state === 'paused' ? 0 : state === 'playing' ? 0.8 : 0.5)
     this.fit(dt); stage.render()
   }
 

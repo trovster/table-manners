@@ -8,7 +8,6 @@ export class Sound {
   private master: GainNode
   private shots: GainNode
   private pink: AudioBuffer
-  private murmur: GainNode
 
   /** Create this inside the first press: iOS only lets sound start from a touch. */
   constructor(muted = false, ctx: BaseAudioContext = new AudioContext()) {
@@ -18,13 +17,6 @@ export class Sound {
     this.master.connect(limit).connect(ctx.destination)
     this.shots = ctx.createGain(); this.shots.gain.value = 2.2; this.shots.connect(this.master)
     this.pink = this.noise()
-    // The room: people talking, too far away to follow.
-    this.murmur = ctx.createGain(); this.murmur.gain.value = 0; this.murmur.connect(this.master)
-    for (const [f, wag] of [[310, 1.7], [520, 2.3], [860, 3.1]] as const) {
-      const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain(), l = ctx.createOscillator(), depth = ctx.createGain()
-      s.buffer = this.pink; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 5; g.gain.value = 0.5; l.frequency.value = wag; depth.gain.value = 0.35
-      s.connect(b).connect(g).connect(this.murmur); l.connect(depth).connect(g.gain); s.start(0, wag); l.start()
-    }
   }
   /** Paul Kellet's pink noise filter, with the end blended into the start so the loop has no click. */
   private noise() {
@@ -37,8 +29,6 @@ export class Sound {
   }
   setMuted(muted: boolean) { this.master.gain.setTargetAtTime(muted ? 0 : LOUD, this.ctx.currentTime, 0.04) }
   setActive(active: boolean) { if (this.ctx instanceof AudioContext) void (active ? this.ctx.resume() : this.ctx.suspend()).catch(() => {}) }
-  /** How loud the room is, from 0 to 1. */
-  room(loud: number) { this.murmur.gain.setTargetAtTime(loud * 0.5, this.ctx.currentTime, loud ? 0.8 : 0.12) }
 
   /** One note that slides. */
   private hit(from: number, length: number, loud: number, type: OscillatorType = 'sine', to = from, wait = 0) {
