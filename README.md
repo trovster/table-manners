@@ -8,7 +8,7 @@
 <br>
 [Find out more](https://games.trovster.com/table-manners/)
 
-An arcade game of table football. Slide the rods, pull back and kick. One of the games at the Dog & Duffer, a local English pub: everyone’s welcome, nobody’s good.
+An arcade game of table football. Slide the rods, pull back and kick. One of the games at the Dog & Duffer, a local English pub: nobody’s any good.
 
 **It isn’t built yet.** The project is set up, with its artwork, and opens on its logo.
 
