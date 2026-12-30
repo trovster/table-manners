@@ -6,7 +6,7 @@
 
 [![Play Table Manners](play-the-game.svg)](https://table-manners.games.trovster.com)
 <br>
-[Find out more](https://games.trovster.com/table-manners/)
+[Find out more](https://games.trovster.com/dog-and-duffer/table-manners/)
 
 An arcade game of table football. Slide the rods, pull back and kick. One of the games at the Dog & Duffer, a local English pub: nobody’s any good.
 
